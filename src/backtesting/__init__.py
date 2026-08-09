@@ -1,0 +1,1 @@
+"""Simple vectorised research backtesting."""

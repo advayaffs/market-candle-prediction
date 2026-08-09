@@ -1,0 +1,23 @@
+# This default assumes the input CSV has a timestamp column and standard OHLCV fields.
+seed: 42
+timeframe: "1h"
+
+features:
+  rolling_windows: [5, 10, 20, 50]
+  lags: [1, 2, 3, 5]
+  annualization_periods: 8760  # 24 * 365 for hourly cryptocurrency-style data.
+  include_structure: true
+
+training:
+  classifier: "logistic_regression"
+  regressor: "ridge"
+  calibration: "sigmoid"  # Platt scaling. Choose "isotonic" only with ample data.
+  test_fraction: 0.20
+  calibration_fraction: 0.15
+  n_splits: 5
+  random_state: 42
+
+backtest:
+  probability_threshold: 0.55
+  transaction_cost_bps: 5.0
+  periods_per_year: 8760

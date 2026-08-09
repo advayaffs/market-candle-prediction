@@ -1,0 +1,19 @@
+# Virtual environments and Python bytecode are local implementation details.
+.venv/
+__pycache__/
+*.py[cod]
+
+# Research outputs can be regenerated from data/configuration.
+data/raw/
+data/processed/
+results/
+reports/*.html
+reports/*.png
+*.joblib
+
+# Editor and operating-system files.
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
