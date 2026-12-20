@@ -1,0 +1,6 @@
+Test candles: 716, 2024-01-15 to 2026-12-03; green share 47.1%
+Forecast                      Accuracy    Brier
+Model                            50.6%   0.2511
+Always the majority colour       52.9%   0.2491
+Coin flip (0.5)                  50.0%   0.2500
+Model ROC-AUC 0.504, 95% bootstrap interval 0.465 to 0.545

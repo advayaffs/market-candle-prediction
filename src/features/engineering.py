@@ -373,11 +373,13 @@ class FeatureEngineer:
 
         # Lags expose recent feature trajectories. Shift is causal: lag 1 at t is value t-1.
         engineered_columns = [column for column in result.columns if column not in RAW_OHLCV_COLUMNS]
-        for lag in self.config.lags:
-            if lag < 1:
-                raise ValueError("Feature lags must be positive integers.")
-            for column in engineered_columns:
-                result[f"{column}_lag_{lag}"] = result[column].shift(lag)
+        if any(lag < 1 for lag in self.config.lags):
+            raise ValueError("Feature lags must be positive integers.")
+        # Build all lagged columns at once; adding them one by one fragments the frame.
+        lagged = [
+            result[engineered_columns].shift(lag).add_suffix(f"_lag_{lag}") for lag in self.config.lags
+        ]
+        result = pd.concat([result, *lagged], axis=1)
 
         # Replacing infinities is safe; later code drops warm-up/missing rows chronologically.
         return result.replace([np.inf, -np.inf], np.nan)

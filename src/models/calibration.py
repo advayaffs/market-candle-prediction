@@ -21,8 +21,14 @@ def calibrate_prefit_classifier(
         raise ValueError("Calibration method must be 'sigmoid' (Platt) or 'isotonic'.")
     if len(features) < 30:
         raise ValueError("Calibration needs at least 30 chronological observations.")
-    # ``cv='prefit'`` means fit only the calibrator; classifier has already seen train data.
-    calibrator = CalibratedClassifierCV(estimator=classifier, method=method, cv="prefit")
+    # Fit only the calibrator: the classifier has already seen the training data.
+    # scikit-learn 1.6 replaced cv="prefit" with FrozenEstimator and 1.8 removed it.
+    try:
+        from sklearn.frozen import FrozenEstimator
+    except ImportError:  # scikit-learn older than 1.6
+        calibrator = CalibratedClassifierCV(estimator=classifier, method=method, cv="prefit")
+    else:
+        calibrator = CalibratedClassifierCV(estimator=FrozenEstimator(classifier), method=method)
     return calibrator.fit(features, target)
 
 

@@ -12,6 +12,35 @@ It predicts:
 
 It is a research framework, not trading advice or a claim that markets can be reliably predicted. Financial data is noisy, non-stationary, and vulnerable to data-snooping. A good-looking backtest is a hypothesis to challenge, not evidence of a durable edge.
 
+## Result on real data: daily Nifty 50
+
+**Question.** Do 645 technical features from past daily candles predict whether the next Nifty candle closes above its open?
+
+**Answer.** No. On 716 untouched test days from January 2024 to December 2026, the model was right 50.6% of the time. Always guessing red was right 52.9% of the time. Its ROC-AUC was 0.504, with a 95% bootstrap interval of 0.465 to 0.545, so it cannot be told apart from no skill.
+
+| Forecast | Accuracy | Brier score (lower is better) |
+|---|---:|---:|
+| Model (logistic regression, top 30 features) | 50.6% | 0.2511 |
+| Always the majority colour | 52.9% | 0.2491 |
+| Coin flip | 50.0% | 0.2500 |
+
+The threshold strategy built on the forecasts lost 15.9% over the test period after 5 bps costs, with a Sharpe ratio of -1.0. The model was fitted on May 2012 to November 2021, calibrated on November 2021 to January 2024, and tested once on the rest. Full output is in `results/nifty_daily/`.
+
+This is the expected result for an index this liquid: if a free daily candle pattern worked, it would already be traded away. The value of the project is the pipeline that makes this kind of negative result trustworthy.
+
+```bash
+python fetch_nifty.py
+python main.py train --data data/nifty50_daily.csv --config configs/nifty_daily.yaml --output-dir results/nifty_daily
+python compare_baselines.py results/nifty_daily/test_predictions.csv
+```
+
+**Two bugs found by running it on real data (December 2026):**
+
+- **Every row was dropped.** NSE files carry extra, mostly empty columns such as P/E. The loader kept them, the feature step lagged them, and dropping rows with gaps removed all 3,653 days. The loader now keeps only OHLCV.
+- **Calibration crashed on current scikit-learn.** Version 1.6 replaced `cv="prefit"` with `FrozenEstimator`, and later versions reject the old form. The code now uses whichever the installed version supports.
+
+The original tests never ran training end to end, so neither bug was caught. `tests/test_training.py` now does, and both of its bug tests fail on the old code.
+
 ## Architecture
 
 ```text

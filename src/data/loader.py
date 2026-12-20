@@ -99,6 +99,9 @@ class OHLCVLoader:
         if normalised.index.has_duplicates:
             raise ValueError("Duplicate timestamps must be resolved before modelling.")
 
+        # Extra columns (P/E, delivery data and so on) are often empty in part.
+        # Keeping them would add lagged copies whose gaps make dropna remove every row.
+        normalised = normalised[["open", "high", "low", "close", "volume"]]
         # Sorting costs O(n log n); it is essential because rolling windows use row order.
         normalised = normalised.sort_index()
         if (normalised[["open", "high", "low", "close"]] <= 0).any().any():

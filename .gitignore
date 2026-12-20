@@ -17,3 +17,6 @@ reports/*.png
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Downloaded market data.
+data/*.csv
